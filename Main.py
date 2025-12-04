@@ -77,7 +77,13 @@ def start_main():
 # check setup file/s in projekt folder, and set setup file variable accordingly 
 def step7_or_opcua_switch(file_to_run):
     try:
-        script_directory = os.path.dirname(__file__) # get projekt directory path
+         # Get folder of the EXE when frozen, or script folder when running from source
+        if getattr(sys, 'frozen', False):
+            script_directory = os.path.dirname(sys.executable)  # EXE folder in onedir builds
+        else:
+            script_directory = os.path.dirname(__file__)  # script folder in dev mode
+        # script_directory = os.path.dirname(__file__) # get projekt directory path
+        
         directory_contents = os.listdir(script_directory) # get content of directory
 
         # search for specific setup file names in directory, and return a corresponding number

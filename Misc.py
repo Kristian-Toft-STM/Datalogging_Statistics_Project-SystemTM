@@ -26,10 +26,6 @@ def export_sql_to_csv(db_manager, datetime_to_export):
         files = 0
         header = db_manager.get_column_names()
 
-        # directory_path = "C:\\Users\\Admin-STM\\logs\\csv"
-        # error_log_path = "C:\\Users\\Admin-STM\\logs\\error\\error.log"
-        # data_log_path = "C:\\Users\\Admin-STM\\logs\\data-logs\\data-log.log"
-
         manage_file_size(error_log_path)
         manage_file_size(data_log_path)
 
@@ -166,10 +162,13 @@ def format_csv_file_name_to_datetime(file_name):
     try:
        
         file_name_trimmed = file_name.replace('.csv', '') # Remove .csv sufix
+
         # Extracting the date and time part from the file name (assuming format is 'raw_datammddyyyyhhmmss')
         date_time_str = file_name_trimmed.split('raw_data')[1]  # Remove 'raw_data' prefix
+
         # Converting the date and time string to a datetime object
         formatted_datetime = datetime.strptime(date_time_str, "%m%d%Y%H%M%S")
+
         return formatted_datetime
     
     except Exception as e:
@@ -178,6 +177,7 @@ def format_csv_file_name_to_datetime(file_name):
 
 def generate_date_range(start_date, end_date):
     try:
+        
         # Ensure start_date is earlier than end_date
         if start_date > end_date:
             start_date, end_date = end_date, start_date
@@ -185,7 +185,8 @@ def generate_date_range(start_date, end_date):
         logger.info(f"generate_date_range start_date = {start_date}")    
         logger.info(f"generate_date_range end_date = {end_date}")   
 
-        date_range = []
+        date_range = []  
+
         current_date = start_date + timedelta(days=1) # Start from the next day
 
         while current_date <= end_date:

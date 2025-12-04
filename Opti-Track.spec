@@ -1,12 +1,16 @@
 # -*- mode: python ; coding: utf-8 -*-
+from PyInstaller.utils.hooks import collect_submodules
+
+hiddenimports = []
+hiddenimports += collect_submodules('encodings')
 
 
 a = Analysis(
-    ['C:\\Users\\STM\\Desktop\\Praktik_Eksamensprojekt\\Datalogging_Statistics_Project-SystemTM\\Main.py'],
+    ['Main.py'],
     pathex=[],
     binaries=[],
-    datas=[('C:\\Users\\STM\\Desktop\\Praktik_Eksamensprojekt\\Datalogging_Statistics_Project-SystemTM\\json_functions.py', '.'), ('C:\\Users\\STM\\Desktop\\Praktik_Eksamensprojekt\\Datalogging_Statistics_Project-SystemTM\\Misc.py', '.'), ('C:\\Users\\STM\\Desktop\\Praktik_Eksamensprojekt\\Datalogging_Statistics_Project-SystemTM\\OPCUA_Functions.py', '.'), ('C:\\Users\\STM\\Desktop\\Praktik_Eksamensprojekt\\Datalogging_Statistics_Project-SystemTM\\opti-track.db', '.'), ('C:\\Users\\STM\\Desktop\\Praktik_Eksamensprojekt\\Datalogging_Statistics_Project-SystemTM\\previous_setup_step7.json', '.'), ('C:\\Users\\STM\\Desktop\\Praktik_Eksamensprojekt\\Datalogging_Statistics_Project-SystemTM\\setup_step7.json', '.'), ('C:\\Users\\STM\\Desktop\\Praktik_Eksamensprojekt\\Datalogging_Statistics_Project-SystemTM\\snap7.dll', '.'), ('C:\\Users\\STM\\Desktop\\Praktik_Eksamensprojekt\\Datalogging_Statistics_Project-SystemTM\\Snap7_Functions.py', '.'), ('C:\\Users\\STM\\Desktop\\Praktik_Eksamensprojekt\\Datalogging_Statistics_Project-SystemTM\\SQLiteRead.py', '.'), ('C:\\Users\\STM\\Desktop\\Praktik_Eksamensprojekt\\Datalogging_Statistics_Project-SystemTM\\SQLiteWrite.py', '.')],
-    hiddenimports=[],
+    datas=[('snap7.dll', '.'), ('opti-track.db', '.'), ('setup_step7.json', '.')],
+    hiddenimports=hiddenimports,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

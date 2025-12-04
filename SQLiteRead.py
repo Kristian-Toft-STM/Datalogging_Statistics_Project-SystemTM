@@ -194,7 +194,7 @@ class SQLDatabaseManager:
 
             cursor.close()
             conn.close()
-
+            
             return last_timestamp
 
         except Exception as e:
@@ -208,13 +208,13 @@ class SQLDatabaseManager:
             conn, cursor = self.sqlite3_connection()
 
             cursor.execute(f"SELECT * FROM {self.table_name} ORDER BY TimeStamp ASC LIMIT 1;")
-            last_timestamp_row = cursor.fetchone()
-            last_timestamp = last_timestamp_row[0]
+            first_timestamp_row = cursor.fetchone()
+            first_timestamp = first_timestamp_row[0]
 
             cursor.close()
             conn.close()
 
-            return last_timestamp
+            return first_timestamp
 
         except Exception as e:
             print(e)
@@ -240,7 +240,7 @@ class SQLDatabaseManager:
 
             # converts each timestamp from string to datetime, then utc to local time, then converts back to string according to date_format
             data_array = [pytz.utc.localize(datetime.strptime(data, date_format)).astimezone(local_tz).strftime(date_format) for data in data_array]
-
+            
             cursor.close()
             conn.close()
 

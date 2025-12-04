@@ -17,7 +17,7 @@ def insert_data_into_table(db_manager, client, data): # udvid til automatisk ogs
         hs_statistics_db_number = plc.get('hs_statistics_db number')
         time_current_index = plc.get('time_current index')
         current_dtl_datetime = get_and_format_dtl_bytearray(client, hs_statistics_db_number, time_current_index)
-
+        
         manage_db_size(db_manager)
 
         if (str(current_dtl_datetime) != db_manager.get_last_timestamp_from_table()) and (current_dtl_datetime != 0): 

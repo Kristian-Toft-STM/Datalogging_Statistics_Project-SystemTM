@@ -38,18 +38,6 @@ def connect_snap7_client(setup_file_step7):
         logger.error(f"Connect snap7 client error: {e}", exc_info=True)
         return None
 
-# disconnect snap7 client
-"""def disconnect_snap7_client():
-    try:     
-        
-        client.disconnect()
-        print("Snap7 client disconnected from tcp server.")
-        return
-    
-    except Exception as e:
-        print(e)
-        logger.error(f"Disconnect snap7 client error: {e}", exc_info=True)"""
-
 # get single dint data from a given plc db and offset
 def get_data_from_plc_db(db_number, client, index):
     try:
@@ -140,8 +128,6 @@ def monitor_and_insert_data_snap7(client, db_manager):
     except Exception as e:
         print(e)
         logger.error(f"Monitor and insert data snap7 error: {e}", exc_info=True)    
-    #finally:
-        #disconnect_snap7_client()
 
 # monitor write trigger and get data from sql database on request 
 def write_data_dbresult(db_manager, datetime_end=datetime.datetime.now()): 
@@ -235,42 +221,44 @@ def write_data_dbresult(db_manager, datetime_end=datetime.datetime.now()):
                     
 
             except Exception as e:
-                    print(e)
-                    logger.error(f'Write data dbresult error: {e}', exc_info=True)
-                    time.sleep(2)  # Wait before attempting to reconnect
-                    client = connect_snap7_client(db_manager.setup_file) #Re-establish connection        
+                print(e)
+                logger.error(f'Write data dbresult error: {e}', exc_info=True)
+                time.sleep(2)  # Wait before attempting to reconnect
+                client = connect_snap7_client(db_manager.setup_file) #Re-establish connection        
 
     except Exception as e:
-                    print(e)
-                    logger.error(f'Write data dbresult error: {e}', exc_info=True)
-          
-    #finally:
-        #disconnect_snap7_client()   
+        print(e)
+        logger.error(f'Write data dbresult error: {e}', exc_info=True)
 
 # format dtl from plc to : yyyy-MM-dd-hh-mm-ss
 def get_and_format_dtl_bytearray(client, db_number, index): 
-    dtl_bytearray = client.db_read(db_number, index, 12) # get target dtl as a bytearray
-    dtl_array = [] # array for holding converted dtl
+    try:    
+        dtl_bytearray = client.db_read(db_number, index, 12) # get target dtl as a bytearray
+        dtl_array = [] # array for holding converted dtl
+        
+        # loop through bytearray, converting each byte to an element in the array              
+        for I in range(0, len(dtl_bytearray), 1):
+            if I + 4 <= len(dtl_bytearray):
+                if I == 3 or I == 7:
+                    continue   
+                if I == 0:  
+                    data_fixed = util.get_int(dtl_bytearray,I)
+                elif I == 8:  
+                    data_fixed = util.get_dint(dtl_bytearray,I)    
+                else:          
+                    data_fixed = util.get_sint(dtl_bytearray,I+1)    
+                dtl_array.append(data_fixed)     
+            else:
+                break  
     
-    # loop through bytearray, converting each byte to an element in the array              
-    for I in range(0, len(dtl_bytearray), 1):
-        if I + 4 <= len(dtl_bytearray):
-            if I == 3 or I == 7:
-                continue   
-            if I == 0:  
-                data_fixed = util.get_int(dtl_bytearray,I)
-            elif I == 8:  
-                data_fixed = util.get_dint(dtl_bytearray,I)    
-            else:          
-                data_fixed = util.get_sint(dtl_bytearray,I+1)    
-            dtl_array.append(data_fixed)     
-        else:
-            break  
-   
-    year, month, day, hour, minute, second = dtl_array[:6] # map each element of the dtl array to a corresponding variable
+        year, month, day, hour, minute, second = dtl_array[:6] # map each element of the dtl array to a corresponding variable
+        
+        if year == 0 : # proper error handling pls
+            return 0
+        
+        dtl_datetime = datetime.datetime(year, month, day, hour, minute, second) # create a new datetime object with each of the date and time variables    
+        return dtl_datetime
     
-    if year == 0 : # proper error handling pls
-        return 0
-    
-    dtl_datetime = datetime.datetime(year, month, day, hour, minute, second) # create a new datetime object with each of the date and time variables    
-    return dtl_datetime
+    except Exception as e:
+        print(e)
+        logger.error(f'Get and format dtl bytearray error: {e}', exc_info=True)
