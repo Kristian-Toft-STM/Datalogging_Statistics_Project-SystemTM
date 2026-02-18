@@ -35,7 +35,10 @@ def setup_get_sql_column_names_from_file(setup_file_name):
             
         plc1 = get_plc_from_file(setup_file_name)
         columns = plc1.get('column names')
-        
+
+        #List comprehension to remove empty column names
+        columns = [col for col in columns if list(col.values())[0] != ""]
+
         return columns
 
     except Exception as e:
@@ -74,8 +77,11 @@ def setup_file_get_number_of_data_columns(setup_file_name):
 
         plc = get_plc_from_file(setup_file_name)
         column_names = plc.get('column names')
-        return len(column_names[1:])
         
+        filtered_columns = [ col for col in column_names[1:] if list(col.values())[0] != ""]
+
+        return len(filtered_columns)
+    
     except Exception as e:
         print(e)
         logger.error(f"Setup file get column names length error: {e}", exc_info=True)   

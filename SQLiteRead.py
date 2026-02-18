@@ -103,7 +103,6 @@ class SQLDatabaseManager:
 
     def get_last_24_hours_data_from_table(self, date):
         try:
-            logger.info('Crash?')
             end_dt_utc = date.astimezone(pytz.utc) # SQLite DB uses UTC, so we change timezone of datetime to match
             end_dt_utc = end_dt_utc.replace(minute=0, second=0, microsecond=0) # set time data of datetime to 0 for accurate -24 hour log
 
@@ -190,6 +189,7 @@ class SQLDatabaseManager:
 
             cursor.execute(f"SELECT * FROM {self.table_name} ORDER BY TimeStamp DESC LIMIT 1;")
             last_timestamp_row = cursor.fetchone()
+
             last_timestamp = last_timestamp_row[0]
 
             cursor.close()

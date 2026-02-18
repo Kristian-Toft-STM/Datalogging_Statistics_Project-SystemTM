@@ -93,12 +93,24 @@ def monitor_and_insert_data_snap7(client, db_manager):
             statistics_insert_db_number = plc.get('hs_statistics_db number')
             trigger_write_index = plc.get('trigger_write index')
 
+            spinner = ['|', '/', '-', '\\']
+            idx = 0
+
             # int(2) = int value to convert to bytes - 4 is the length in bytes(int32 = 4 bytes) - byteorder is which direction you read the bytes
             bytearray_to_write = int(2).to_bytes(4, byteorder='big') # create variable containing the bytearray of an integer with value "2", for handshake with plc
             time.sleep(1)    
             while trigger_value == 0: # wait for trigger ready from plc
                 try:
-                    print(".")
+                    # Clear the entire line
+                    sys.stdout.write('\033 \r')  # ANSI escape code to clear the whole line
+                    
+                    # Print spinner message
+                    message = f"Waiting for trigger from PLC... {spinner[idx % len(spinner)]}"
+                    sys.stdout.write(message)
+                    sys.stdout.flush()
+                    
+                    idx += 1
+
                     trigger_value = get_data_from_plc_db(statistics_insert_db_number, client, trigger_write_index) # get trigger state from plc
                     if trigger_value == 1: # check if trigger ready from plc   
                         data_array = get_data_array_from_plc_db(statistics_insert_db_number, client, setup_file_step7) # get dbinsert data 
@@ -152,9 +164,8 @@ def write_data_dbresult(db_manager, datetime_end=datetime.datetime.now()):
                 if (client.get_connected() == True):
                     datetime_end=datetime.datetime.now()
                     trigger_value = get_data_from_plc_db(statistics_request_db_number, client, trigger_read_index) 
-                    if trigger_value == 1: # check for plc requesting data
-                        
 
+                    if trigger_value == 1: # check for plc requesting data
                         print(f'Data request from plc - fetching data:')
                         logger.info(f'Data request from plc - fetching data:')
 
@@ -216,7 +227,7 @@ def write_data_dbresult(db_manager, datetime_end=datetime.datetime.now()):
                     time.sleep(0.1)           
                        
                 else:
-                    time.sleep(2) # Try to increase?
+                    time.sleep(2)
                     client = connect_snap7_client(db_manager.setup_file) #Re-establish connection        
                     
 

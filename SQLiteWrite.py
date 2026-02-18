@@ -76,7 +76,7 @@ def setup_sql_table_from_json(db_manager):
                     continue
                 for column_key in column_dict:
                     column_value = column_dict[column_key]
-                    if not db_manager.column_exists_in_table(column_value):                
+                    if not db_manager.column_exists_in_table(column_value) and column_value != "":                                      
                         cursor.execute(f"ALTER TABLE {db_manager.table_name} ADD [{column_value}] INTEGER NOT NULL;")
         else:
             return

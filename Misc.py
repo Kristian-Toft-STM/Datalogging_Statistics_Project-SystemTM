@@ -79,9 +79,13 @@ def csv_export_timer(db_manager):
 
         while True: # loop for continous counting
             now = datetime.now()
-            logger.info(f"now var i csv_export_timer: {now}")
+            logger.info(f"now var in csv_export_timer: {now}")
             now_trimmed = now.replace(hour=0, minute=0, second=0, microsecond=0)
-            logger.info(f"now_trimmed var i csv_export_timer: {now_trimmed}")
+            logger.info(f"now_trimmed var in csv_export_timer: {now_trimmed}")
+
+            # Ensure directory exists
+            os.makedirs(directory_path, exist_ok=True)
+
             latest_file = get_latest_file_from_folder(directory_path)
 
             if not latest_file:
@@ -89,7 +93,9 @@ def csv_export_timer(db_manager):
                 logger.info("No files in directory. Generating files from DB")
 
                 all_days = generate_date_range(db_manager.get_first_timestamp_from_table(), db_manager.get_last_timestamp_from_table())
+
                 for day in all_days:
+                    print(f"Exporting day: {day}")
                     export_sql_to_csv(db_manager, day)
 
             latest_file_formatted = format_csv_file_name_to_datetime(latest_file)
@@ -97,16 +103,15 @@ def csv_export_timer(db_manager):
             # Set next midnight, and add 10 minutes to make sure data has been comitted to DB
             next_midnight = (now + timedelta(days=1)).replace(hour=0, minute=10, second=0, microsecond=0)
             
-            # Check if we missed midnight (i.e., it's after midnight and the task hasn't run)
-            if now.hour >= 1:
+            # Check if we missed midnight (i.e., it's after midnight and the task hasn't run) and there is a latest file to compare with
+            if now.hour >= 1 and latest_file_formatted:
 
                 print(f"It's after midnight ({now}). Executing task now!")
                 logger.info(f"It's after midnight ({now}). Executing task now!")
-            
+
                 missing_days_array = generate_date_range(latest_file_formatted, now_trimmed)
                 
                 logger.info(f"missing days: {missing_days_array}")
-                
 
                 for missing_day in missing_days_array:
                     export_sql_to_csv(db_manager, missing_day)
@@ -152,6 +157,7 @@ def get_latest_file_from_folder(folder_path):
         
         # Extract the first letter of the file name (not including the path)
         latest_file_day = os.path.basename(latest_file)
+
         return latest_file_day
 
     except Exception as e:
@@ -160,6 +166,10 @@ def get_latest_file_from_folder(folder_path):
 
 def format_csv_file_name_to_datetime(file_name):
     try:
+
+        if file_name is None:
+            logger.info("No latest file found to format. Returning None.")
+            return None
        
         file_name_trimmed = file_name.replace('.csv', '') # Remove .csv sufix
 
@@ -177,7 +187,9 @@ def format_csv_file_name_to_datetime(file_name):
 
 def generate_date_range(start_date, end_date):
     try:
-        
+
+        date_range = []
+
         # Ensure start_date is earlier than end_date
         if start_date > end_date:
             start_date, end_date = end_date, start_date
@@ -185,10 +197,14 @@ def generate_date_range(start_date, end_date):
         logger.info(f"generate_date_range start_date = {start_date}")    
         logger.info(f"generate_date_range end_date = {end_date}")   
 
-        date_range = []  
+        # Convert string inputs to datetime objects
+        start_date = datetime.strptime(start_date, "%Y-%m-%d %H:%M:%S")  
+        end_date = datetime.strptime(end_date, "%Y-%m-%d %H:%M:%S") 
 
+        # Calculate current date being looked at
         current_date = start_date + timedelta(days=1) # Start from the next day
 
+        # loop through each day in range between start_date and end_date
         while current_date <= end_date:
             date_range.append(current_date)
             current_date += timedelta(days=1)
